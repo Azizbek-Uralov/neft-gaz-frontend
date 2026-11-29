@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --color-navy-950: #081930;
+  --color-navy-900: #0c2444;
+  --color-navy-800: #133766;
+  --color-navy-700: #1c579e;
+  --color-gold-400: #ffca42;
+  --color-gold-500: #f7b924;
+  --color-gold-600: #e0a20b;
+  --color-surface: #f2f5f9;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f2f5f9;
+  color: #1e293b;
+}
+
+.hero-bg {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(10, 35, 72, 0.96) 0%,
+      rgba(15, 52, 102, 0.88) 42%,
+      rgba(15, 52, 102, 0.25) 75%,
+      rgba(10, 35, 72, 0.35) 100%
+    ),
+    url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=85');
+  background-size: cover;
+  background-position: center right;
+}
+
+.diagonal-overlay {
+  background: linear-gradient(
+    115deg,
+    rgba(28, 87, 158, 0.45) 0%,
+    rgba(28, 87, 158, 0.45) 48%,
+    rgba(255, 255, 255, 0.08) 48.2%,
+    rgba(255, 255, 255, 0.08) 51%,
+    transparent 51.2%
+  );
+}
+
+.student-card-bg {
+  background-image:
+    linear-gradient(
+      165deg,
+      rgba(12, 36, 68, 0.94) 0%,
+      rgba(16, 48, 92, 0.9) 60%,
+      rgba(12, 36, 68, 0.96) 100%
+    ),
+    url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800&q=80');
+  background-size: cover;
+  background-position: bottom right;
+}
+
+.quote-card-bg {
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 246, 255, 0.92) 100%),
+    url('https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&w=600&q=70');
+  background-size: cover;
+  background-position: center;
+}
+
+.dropdown-menu {
+  transform-origin: top;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-animate {
+  animation: modalFadeIn 0.22s ease-out forwards;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
