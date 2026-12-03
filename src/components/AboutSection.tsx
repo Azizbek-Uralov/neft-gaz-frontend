@@ -1,22 +1,7 @@
 import React from 'react';
-import {
-  AwardIcon,
-  BadgeCheckIcon,
-  BookOpenIcon,
-  Building2Icon,
-  FlameIcon,
-  UsersIcon,
-} from './Icons';
+import { FlameIcon } from './Icons';
 
-interface AboutSectionProps {
-  onOpenCertificate: () => void;
-  onOpenConsultation: () => void;
-}
-
-export const AboutSection: React.FC<AboutSectionProps> = ({
-  onOpenCertificate,
-  onOpenConsultation,
-}) => {
+export const AboutSection: React.FC = () => {
   return (
     <section
       id="biz-haqimizda-bolimi"
@@ -27,73 +12,26 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
           <div className="lg:col-span-6 space-y-4">
             <div className="inline-flex items-center gap-2 bg-blue-50 text-navy-700 text-xs font-bold px-3 py-1.5 rounded-full">
               <FlameIcon className="w-4 h-4 text-gold-600" />
-              <span>MILLIY NEFT-GAZ TA'LIM TASHABBUSI</span>
+              <span>IQTISODIYOT VA PEDAGOGIKA UNIVERSITETI • NODAVLAT TA’LIM MUASSASASI</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-navy-900 leading-tight">
-              Qarshi muhandislik markazi va zamonaviy raqamli akademiya
+              “Neft konlarini ishlatish” fani uchun o‘quv platforma
             </h2>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              <strong>Neft va Gaz Ta'lim Platformasi</strong> — O'zbekistonning neft va gaz
-              sanoati uchun yuqori malakali muhandislar, burg'ilash ustalari va texnologlarni
-              tayyorlashga ixtisoslashgan zamonaviy onlayn o'quv markazi. Dasturlarimiz Sho'rtan,
-              Muborak va O'zbekneftgaz korxonalari amaliy tajribasi asosida ishlab chiqilgan.
+              <strong>60721800 – Neft va gaz ishi</strong> yo‘nalishining 4-kurs talabalari
+              uchun 7-semestrda o‘qitiladigan fan. Platformada fan dasturi, malaka talablari,
+              ma’ruza va amaliy mashg‘ulot materiallari jamlangan.
             </p>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={onOpenCertificate}
-                className="bg-navy-900 hover:bg-navy-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl flex items-center gap-2 transition"
-              >
-                <BadgeCheckIcon className="w-4 h-4 text-gold-400" />
-                <span>Sertifikat namunasini ko'rish</span>
-              </button>
-              <button
-                type="button"
-                onClick={onOpenConsultation}
-                className="border border-slate-300 hover:border-navy-700 text-navy-900 text-sm font-semibold px-5 py-2.5 rounded-xl transition"
-              >
-                Mutaxassis bilan bog'lanish
-              </button>
-            </div>
           </div>
 
-          {/* 4 Key Statistics Cards */}
-          <div className="lg:col-span-6 grid grid-cols-2 gap-4">
-            <div className="bg-surface rounded-2xl p-5 border border-slate-200/70">
-              <div className="w-10 h-10 rounded-xl bg-navy-700 text-white flex items-center justify-center mb-3">
-                <UsersIcon className="w-5 h-5" />
-              </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-navy-900">1,450+</div>
-              <div className="text-xs sm:text-sm font-medium text-slate-600 mt-1">
-                Faol talabalar va muhandislar
-              </div>
-            </div>
-            <div className="bg-surface rounded-2xl p-5 border border-slate-200/70">
-              <div className="w-10 h-10 rounded-xl bg-gold-500 text-navy-950 flex items-center justify-center mb-3">
-                <BookOpenIcon className="w-5 h-5" />
-              </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-navy-900">25+</div>
-              <div className="text-xs sm:text-sm font-medium text-slate-600 mt-1">
-                Ixtisoslashtirilgan video kurslar
-              </div>
-            </div>
-            <div className="bg-surface rounded-2xl p-5 border border-slate-200/70">
-              <div className="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center mb-3">
-                <Building2Icon className="w-5 h-5" />
-              </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-navy-900">15+</div>
-              <div className="text-xs sm:text-sm font-medium text-slate-600 mt-1">
-                Hamkor zavod va kon boshqarmalari
-              </div>
-            </div>
-            <div className="bg-surface rounded-2xl p-5 border border-slate-200/70">
-              <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-3">
-                <AwardIcon className="w-5 h-5" />
-              </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-navy-900">98%</div>
-              <div className="text-xs sm:text-sm font-medium text-slate-600 mt-1">
-                Bitiruvchilarning ishga joylashuvi
-              </div>
+          <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-slate-200/80 bg-surface flex flex-col sm:flex-row">
+            <img src="/phd-doctor.jpg" alt="Oripova Shahlo Karimovna" className="w-full sm:w-52 h-64 sm:h-auto object-cover object-top" />
+            <div className="p-5 self-center">
+              <div className="text-xs font-bold text-navy-700">FAN MUALLIFI</div>
+              <h3 className="text-lg font-extrabold text-navy-900 mt-2">Oripova Shahlo Karimovna</h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2">
+                Iqtisodiyot va pedagogika universiteti nodavlat ta’lim muassasasi “Ijtimoiy-iqtisodiy va muhandislik fanlari” fakulteti “Neft va gaz ishi” kafedrasi v.b. dotsenti, texnika fanlari falsafa doktori (PhD).
+              </p>
             </div>
           </div>
         </div>

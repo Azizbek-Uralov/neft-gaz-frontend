@@ -66,12 +66,10 @@ interface CourseModalProps {
   course: Course;
   completedCourses: number[];
   currentUser: UserProfile | null;
-  isAdmin: boolean;
   onClose: () => void;
   onSubmitQuiz: (courseId: number, answers: Array<{ questionId: number; selectedIndex: number }>) => Promise<void>;
   onOpenCertificate: (courseTitle: string) => void;
   onOpenAuth: () => void;
-  onOpenAdmin: () => void;
   onToast: (message: string, type?: ToastType) => void;
 }
 
@@ -79,12 +77,10 @@ export const CourseModal: React.FC<CourseModalProps> = ({
   course,
   completedCourses,
   currentUser,
-  isAdmin,
   onClose,
   onSubmitQuiz,
   onOpenCertificate,
   onOpenAuth,
-  onOpenAdmin,
   onToast,
 }) => {
   const [activeModuleIdx, setActiveModuleIdx] = useState(0);
@@ -166,18 +162,9 @@ export const CourseModal: React.FC<CourseModalProps> = ({
                   <PlayIcon className="w-7 h-7 ml-0.5" />
                 </a>
               ) : (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onToast(
-                      "Ushbu modulga hali YouTube silka biriktirilmagan. Admin paneldan qo'shish mumkin.",
-                      'info',
-                    )
-                  }
-                  className="w-14 h-14 rounded-full bg-gold-500 text-navy-950 flex items-center justify-center mx-auto shadow-lg hover:scale-110 transition"
-                >
+                <div className="w-14 h-14 rounded-full bg-white/15 text-white/70 flex items-center justify-center mx-auto shadow-lg">
                   <PlayIcon className="w-7 h-7 ml-0.5" />
-                </button>
+                </div>
               )}
 
               <span className="inline-block text-xs uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full font-semibold">
@@ -202,17 +189,8 @@ export const CourseModal: React.FC<CourseModalProps> = ({
                   </a>
                 </div>
               ) : (
-                <div className="pt-1 flex flex-col items-center gap-2">
-                  <span className="text-[11px] text-amber-300">
-                    Ushbu modul uchun YouTube havola hali biriktirilmagan
-                  </span>
-                  <button
-                    type="button"
-                    onClick={onOpenAdmin}
-                    className="text-[11px] bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-1.5 rounded-full transition"
-                  >
-                    {isAdmin ? "Admin: YouTube silka biriktirish" : "Admin orqali silka qo'shish"}
-                  </button>
+                <div className="pt-1">
+                  <span className="text-[11px] text-slate-200">Video havola berilmagan. Rasmiy fayllar uchun fan sahifasidagi o‘quv materiallarini oching.</span>
                 </div>
               )}
             </div>
@@ -1078,7 +1056,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={() =>
                 onOpenCertificate(
-                  certificates[0]?.courseTitle || 'Neft va Gaz texnologiyalari',
+                  certificates[0]?.courseTitle || 'Neft konlarini ishlatish',
                   certificates[0],
                 )
               }

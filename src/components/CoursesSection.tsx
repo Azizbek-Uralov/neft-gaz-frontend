@@ -1,5 +1,4 @@
 import React from 'react';
-import { TRANSLATIONS } from '../data/platformData';
 import type { Course, CourseCategory, Language } from '../types';
 import {
   ArrowRightIcon,
@@ -14,9 +13,10 @@ interface CoursesSectionProps {
   activeCategory: CourseCategory;
   showAllCourses: boolean;
   completedCourses: number[];
-  onFilterCategory: (cat: CourseCategory) => void;
+  onFilterCategory: (category: CourseCategory) => void;
   onToggleShowAll: () => void;
   onOpenCourse: (courseId: number) => void;
+  onOpenSubject: () => void;
 }
 
 export const CoursesSection: React.FC<CoursesSectionProps> = ({
@@ -28,14 +28,14 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({
   onFilterCategory,
   onToggleShowAll,
   onOpenCourse,
+  onOpenSubject,
 }) => {
-  const filtered =
-    activeCategory === 'all'
-      ? courses
-      : courses.filter((c) => c.category === activeCategory);
-
-  const visibleCourses =
-    showAllCourses || activeCategory !== 'all' ? filtered : filtered.slice(0, 4);
+  const filteredCourses = activeCategory === 'all'
+    ? courses
+    : courses.filter((course) => course.category === activeCategory);
+  const visibleCourses = showAllCourses || activeCategory !== 'all'
+    ? filteredCourses
+    : filteredCourses.slice(0, 4);
 
   return (
     <section id="kurslar-bolimi">
@@ -44,50 +44,34 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({
         <div className="flex items-center gap-3">
           <span className="w-1.5 h-7 bg-navy-700 rounded-full" />
           <h2 className="text-xl sm:text-2xl font-extrabold text-navy-900 tracking-tight">
-            {TRANSLATIONS[lang].popular_courses}
+            {lang === 'EN' ? 'Course' : lang === 'RU' ? 'Дисциплина' : 'Fan: Neft konlarini ishlatish'}
           </h2>
-          {activeCategory !== 'all' && (
-            <span className="text-xs font-semibold bg-navy-700 text-white px-2.5 py-1 rounded-full">
-              {activeCategory}
-            </span>
-          )}
         </div>
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:flex items-center bg-white rounded-full p-1 border border-slate-200/80 text-xs font-semibold">
-            {(
-              [
-                { value: 'all', label: 'Barchasi' },
-                { value: 'Qazib olish', label: "Burg'ilash" },
-                { value: 'Qayta ishlash', label: 'Qayta ishlash' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.value}
-                type="button"
-                onClick={() => onFilterCategory(tab.value)}
-                className={`px-3 py-1 rounded-full transition ${
-                  activeCategory === tab.value
-                    ? 'bg-navy-900 text-white'
-                    : 'text-slate-600 hover:text-navy-900'
-                }`}
-              >
-                {tab.label}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex items-center bg-white rounded-full p-1 border border-slate-200/80 text-xs font-semibold">
+            {([
+              { value: 'all', label: 'Barchasi' },
+              { value: 'Qazib olish', label: 'Qazib olish' },
+              { value: 'Qayta ishlash', label: 'Qayta ishlash' },
+              { value: 'Transport va saqlash', label: 'Transport' },
+            ] as const).map((filter) => (
+              <button key={filter.value} type="button" onClick={() => onFilterCategory(filter.value)} className={`px-3 py-1.5 rounded-full transition ${activeCategory === filter.value ? 'bg-navy-900 text-white' : 'text-slate-600 hover:text-navy-900'}`}>
+                {filter.label}
               </button>
             ))}
           </div>
           <button
             type="button"
-            onClick={onToggleShowAll}
-            className="text-navy-700 hover:text-navy-900 font-bold text-sm flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-white transition"
+            onClick={onOpenSubject}
+            className="text-navy-900 bg-gold-500 hover:bg-gold-400 font-bold text-xs sm:text-sm px-3 py-2 rounded-full transition"
           >
-            <span>{showAllCourses ? "Kamroq ko'rsatish" : 'Barchasi'}</span>
-            <ArrowRightIcon className="w-4 h-4" />
+            Fan me’yoriy hujjatlari
           </button>
         </div>
       </div>
 
       {/* Course Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5">
         {visibleCourses.map((course) => {
           const isCompleted = completedCourses.includes(course.id);
           return (
@@ -101,8 +85,7 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({
                     src={course.image}
                     alt={course.title}
                     onError={(e) => {
-                      e.currentTarget.src =
-                        'https://placehold.co/600x400/0c2444/ffffff?text=Neft+va+Gaz';
+                      e.currentTarget.src = '/materials/neft-konlarini-ishlatish-cover.svg';
                     }}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -148,6 +131,20 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({
           );
         })}
       </div>
+
+      {visibleCourses.length === 0 && (
+        <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center text-sm text-slate-500">
+          Bu yo‘nalishda hozircha kurs yo‘q.
+        </div>
+      )}
+
+      {activeCategory === 'all' && filteredCourses.length > 4 && (
+        <div className="mt-5 text-center">
+          <button type="button" onClick={onToggleShowAll} className="bg-white border border-slate-200 text-navy-700 hover:text-navy-900 font-bold text-sm px-5 py-2.5 rounded-full shadow-sm transition">
+            {showAllCourses ? 'Kamroq ko‘rsatish' : `Barcha ${filteredCourses.length} ta kursni ko‘rish`}
+          </button>
+        </div>
+      )}
     </section>
   );
 };

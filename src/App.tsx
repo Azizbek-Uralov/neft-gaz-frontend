@@ -5,18 +5,12 @@ import { CoursesSection } from './components/CoursesSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
-import { LessonsSection } from './components/LessonsSection';
 import {
   AuthModal,
   CertificateModal,
-  ConsultationModal,
   CourseModal,
-  NewsModal,
-  PracticeModal,
-  ResourceModal,
 } from './components/Modals';
-import { NewsSection } from './components/NewsSection';
-import { Sidebar } from './components/Sidebar';
+import { SubjectWorkspace } from './components/SubjectWorkspace';
 import { ToastContainer } from './components/ToastContainer';
 import { TopBar } from './components/TopBar';
 import { COURSES_DATA, INITIAL_LESSONS_DATA } from './data/platformData';
@@ -33,7 +27,6 @@ import type {
   CourseCategory,
   Language,
   LessonVideo,
-  ResourceTab,
   ToastItem,
   ToastType,
   UserProfile,
@@ -42,12 +35,9 @@ import type {
 type ActiveModal =
   | { type: 'course'; courseId: number }
   | { type: 'certificate'; courseTitle: string; certificate?: CertificateRecord }
-  | { type: 'practice' }
-  | { type: 'resource'; tab: ResourceTab }
-  | { type: 'news'; newsId: number }
-  | { type: 'consultation' }
   | { type: 'auth' }
   | { type: 'admin' }
+  | { type: 'subject' }
   | null;
 
 export function App() {
@@ -191,20 +181,16 @@ export function App() {
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const scrollToLessons = () => {
-    document
-      .getElementById('darsliklar-bolimi')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const handleResetFilters = () => {
+    setActiveCategory('all');
+    setShowAllCourses(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleFilterCategory = (category: CourseCategory) => {
     setActiveCategory(category);
-    scrollToCourses();
-  };
-
-  const handleResetFilters = () => {
-    setActiveCategory('all');
     setShowAllCourses(false);
+    scrollToCourses();
   };
 
   // ─── Course actions ───────────────────────────────────────────────────────────
@@ -454,15 +440,6 @@ export function App() {
     await api.submitContact(payload);
   };
 
-  const handleSubmitConsultation = async (payload: {
-    fullName: string;
-    phone: string;
-    topic: string;
-  }) => {
-    await api.submitConsultation(payload);
-    showToast("Maslahat so'rovingiz yuborildi.", 'success');
-  };
-
   // ─── Certificate holder name update ──────────────────────────────────────────
   const handleUpdateHolderName = async (certificateId: number, holderName: string) => {
     const token = getUserToken();
@@ -493,26 +470,16 @@ export function App() {
       <Header
         lang={lang}
         courses={courses}
-        lessons={lessons}
         activeNav={activeNav}
         onSelectNav={setActiveNav}
-        onFilterCategory={handleFilterCategory}
         onResetFilters={handleResetFilters}
+        onOpenSubject={() => setActiveModal({ type: 'subject' })}
         onOpenCourse={handleOpenCourse}
-        onOpenResource={(tab) => setActiveModal({ type: 'resource', tab })}
-        onOpenPractice={() => setActiveModal({ type: 'practice' })}
-        onOpenNews={(newsId) => setActiveModal({ type: 'news', newsId })}
       />
 
       <HeroSection
-        lang={lang}
         onScrollToCourses={scrollToCourses}
-        onScrollToLessons={scrollToLessons}
-        onOpenPractice={() => setActiveModal({ type: 'practice' })}
-        onOpenCertificate={() =>
-          setActiveModal({ type: 'certificate', courseTitle: 'Neft va Gaz texnologiyalari' })
-        }
-        onOpenConsultation={() => setActiveModal({ type: 'consultation' })}
+        onOpenSubject={() => setActiveModal({ type: 'subject' })}
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-11 w-full">
@@ -521,62 +488,29 @@ export function App() {
             Ma'lumotlar yuklanmoqda...
           </div>
         )}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-          <div className="lg:col-span-9 space-y-12">
+        <div className="grid grid-cols-1 gap-7 items-start">
+          <div className="space-y-12">
             <CoursesSection
               lang={lang}
               courses={courses}
               activeCategory={activeCategory}
               showAllCourses={showAllCourses}
               completedCourses={completedCourses}
-              onFilterCategory={setActiveCategory}
-              onToggleShowAll={() => setShowAllCourses((p) => !p)}
+              onFilterCategory={handleFilterCategory}
+              onToggleShowAll={() => setShowAllCourses((show) => !show)}
               onOpenCourse={handleOpenCourse}
+              onOpenSubject={() => setActiveModal({ type: 'subject' })}
             />
 
-            <LessonsSection
-              lang={lang}
-              lessons={lessons}
-              isAdmin={isAdmin}
-              onOpenAdmin={() => setActiveModal({ type: 'admin' })}
-            />
-
-            <NewsSection
-              lang={lang}
-              onOpenNews={(newsId) => setActiveModal({ type: 'news', newsId })}
-              onShowAllNews={() => {
-                setActiveModal({ type: 'news', newsId: 1 });
-                showToast('Barcha yangiliklar arxivi ochildi', 'info');
-              }}
-            />
           </div>
-
-          <Sidebar
-            onScrollToCourses={scrollToCourses}
-            onScrollToLessons={scrollToLessons}
-            onOpenResource={(tab) => setActiveModal({ type: 'resource', tab })}
-            onOpenPractice={() => setActiveModal({ type: 'practice' })}
-            onOpenAuth={() => setActiveModal({ type: 'auth' })}
-          />
         </div>
       </main>
 
-      <AboutSection
-        onOpenCertificate={() =>
-          setActiveModal({ type: 'certificate', courseTitle: 'Neft va Gaz texnologiyalari' })
-        }
-        onOpenConsultation={() => setActiveModal({ type: 'consultation' })}
-      />
+      <AboutSection />
 
       <Footer
         onScrollToCourses={scrollToCourses}
-        onScrollToLessons={scrollToLessons}
-        onOpenResource={(tab) => setActiveModal({ type: 'resource', tab })}
-        onOpenPractice={() => setActiveModal({ type: 'practice' })}
-        onOpenCertificate={() =>
-          setActiveModal({ type: 'certificate', courseTitle: 'Neft va Gaz texnologiyalari' })
-        }
-        onOpenAuth={() => setActiveModal({ type: 'auth' })}
+        onOpenSubject={() => setActiveModal({ type: 'subject' })}
         onOpenAdmin={() => setActiveModal({ type: 'admin' })}
         onSubmitContact={handleSubmitContact}
       />
@@ -587,14 +521,12 @@ export function App() {
           course={courses.find((c) => c.id === activeModal.courseId) || courses[0]}
           completedCourses={completedCourses}
           currentUser={currentUser}
-          isAdmin={isAdmin}
           onClose={() => setActiveModal(null)}
           onSubmitQuiz={handleCompleteCourse}
           onOpenCertificate={(courseTitle) =>
             setActiveModal({ type: 'certificate', courseTitle })
           }
           onOpenAuth={() => setActiveModal({ type: 'auth' })}
-          onOpenAdmin={() => setActiveModal({ type: 'admin' })}
           onToast={showToast}
         />
       )}
@@ -610,33 +542,6 @@ export function App() {
         />
       )}
 
-      {activeModal?.type === 'practice' && (
-        <PracticeModal onClose={() => setActiveModal(null)} />
-      )}
-
-      {activeModal?.type === 'resource' && (
-        <ResourceModal
-          initialTab={activeModal.tab}
-          onClose={() => setActiveModal(null)}
-          onToast={showToast}
-        />
-      )}
-
-      {activeModal?.type === 'news' && (
-        <NewsModal
-          newsId={activeModal.newsId}
-          onClose={() => setActiveModal(null)}
-          onToast={showToast}
-        />
-      )}
-
-      {activeModal?.type === 'consultation' && (
-        <ConsultationModal
-          onSubmit={handleSubmitConsultation}
-          onClose={() => setActiveModal(null)}
-        />
-      )}
-
       {activeModal?.type === 'auth' && (
         <AuthModal
           currentUser={currentUser}
@@ -648,9 +553,7 @@ export function App() {
           onLogin={handleLoginUser}
           onLogout={handleLogoutUser}
           onOpenCourse={handleOpenCourse}
-          onOpenCertificate={() =>
-            setActiveModal({ type: 'certificate', courseTitle: 'Neft va Gaz texnologiyalari' })
-          }
+          onOpenCertificate={() => setActiveModal({ type: 'certificate', courseTitle: 'Neft konlarini ishlatish' })}
           onClose={() => setActiveModal(null)}
         />
       )}
@@ -669,6 +572,13 @@ export function App() {
           onResetDefaults={handleResetDefaults}
           onClose={() => setActiveModal(null)}
           onToast={showToast}
+        />
+      )}
+
+      {activeModal?.type === 'subject' && (
+        <SubjectWorkspace
+          onClose={() => setActiveModal(null)}
+          onOpenOfficialTest={() => void handleOpenCourse(9)}
         />
       )}
 
