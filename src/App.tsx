@@ -480,6 +480,7 @@ export function App() {
       <HeroSection
         onScrollToCourses={scrollToCourses}
         onOpenSubject={() => setActiveModal({ type: 'subject' })}
+        onOpenCertificate={() => setActiveModal({ type: 'certificate', courseTitle: 'Neft konlarini ishlatish' })}
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-11 w-full">

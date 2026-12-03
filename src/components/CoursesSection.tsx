@@ -71,7 +71,7 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({
       </div>
 
       {/* Course Cards Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         {visibleCourses.map((course) => {
           const isCompleted = completedCourses.includes(course.id);
           return (
