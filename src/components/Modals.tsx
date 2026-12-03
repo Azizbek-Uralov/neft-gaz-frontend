@@ -5,7 +5,6 @@ import {
   SCIENTIFIC_ARTICLES,
   TECHNICAL_STANDARDS,
 } from '../data/platformData';
-import { api } from '../services/api';
 import type {
   CertificateRecord,
   Course,
@@ -26,7 +25,6 @@ import {
   HeadphonesIcon,
   HelpCircleIcon,
   LibraryIcon,
-  LockIcon,
   PlayCircleIcon,
   PlayIcon,
   SearchIcon,
@@ -343,6 +341,7 @@ interface CertificateModalProps {
   certificate?: CertificateRecord;
   currentUser: UserProfile | null;
   onUpdateHolderName?: (certificateId: number, holderName: string) => Promise<void>;
+  onVerifyCertificate: (code: string) => Promise<VerifiedCertificateResponse>;
   onClose: () => void;
   onToast: (message: string, type?: ToastType) => void;
 }
@@ -352,6 +351,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
   certificate,
   currentUser,
   onUpdateHolderName,
+  onVerifyCertificate,
   onClose,
   onToast,
 }) => {
@@ -390,7 +390,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     setVerifyError('');
     setVerifyResult(null);
     try {
-      const res = await api.verifyCertificate(verifyCode);
+      const res = await onVerifyCertificate(verifyCode);
       setVerifyResult(res);
     } catch (err) {
       setVerifyError(err instanceof Error ? err.message : 'Sertifikat topilmadi');
@@ -437,7 +437,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             <span className="font-mono font-bold text-navy-900">ID: {displayedCode}</span>
             <span className="text-emerald-700 font-bold flex items-center gap-1">
               <ShieldCheckIcon className="w-4 h-4" />{' '}
-              {certificate ? 'PostgreSQL bazasida tasdiqlangan' : 'Namuna'}
+              {certificate ? 'Joriy sessiyada yaratilgan' : 'Namuna'}
             </span>
           </div>
         </div>
@@ -475,7 +475,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         {/* Certificate Verification Against DB */}
         <div className="bg-surface rounded-2xl p-4 border border-slate-200 space-y-3">
           <div className="text-xs font-extrabold text-navy-900 uppercase tracking-wider">
-            Sertifikat haqiqiyligini bazadan tekshirish
+            Sertifikatni joriy sessiyada tekshirish
           </div>
           <form onSubmit={(e) => void handleVerify(e)} className="flex flex-col sm:flex-row gap-2">
             <input
@@ -897,9 +897,7 @@ interface AuthModalProps {
     fullName: string;
     contact: string;
     specialty: string;
-    password: string;
   }) => Promise<void>;
-  onLogin: (payload: { contact: string; password: string }) => Promise<void>;
   onLogout: () => void;
   onOpenCourse: (courseId: number) => void;
   onOpenCertificate: (courseTitle: string, cert?: CertificateRecord) => void;
@@ -913,17 +911,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   completedCourses,
   certificates,
   onRegister,
-  onLogin,
   onLogout,
   onOpenCourse,
   onOpenCertificate,
   onClose,
 }) => {
-  const [mode, setMode] = useState<'register' | 'login'>('register');
   const [fullName, setFullName] = useState('');
   const [contact, setContact] = useState('');
   const [specialty, setSpecialty] = useState('');
-  const [password, setPassword] = useState('');
+  const mode = 'register';
   const [submitting, setSubmitting] = useState(false);
 
   if (currentUser) {
@@ -972,7 +968,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           </div>
 
-          {/* Certificates List from PostgreSQL */}
+          {/* Certificates exist only for the current browser session. */}
           <div>
             <h4 className="font-bold text-navy-900 text-sm mb-2.5 flex items-center gap-1.5">
               <AwardIcon className="w-4 h-4 text-gold-600" /> Mening sertifikatlarim (
@@ -980,8 +976,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </h4>
             {certificates.length === 0 ? (
               <div className="p-3.5 rounded-xl bg-surface border border-slate-200 text-xs text-slate-600">
-                Hali sertifikat olinmagan. Istalgan kursni ochib yakuniy nazorat savoliga to'g'ri
-                javob bering — sertifikatingiz avtomatik yaratiladi va bazada saqlanadi!
+                Hali sertifikat olinmagan. Istalgan kursni ochib yakuniy nazoratdan o‘ting.
+                Sertifikat faqat shu sahifa sessiyasida ko‘rinadi va keyin saqlanmaydi.
               </div>
             ) : (
               <div className="space-y-2">
@@ -997,7 +993,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         {new Date(cert.issuedAt).toLocaleDateString('uz-UZ')}
                       </div>
                     </div>
-                    <button
+              <button
                       type="button"
                       onClick={() => onOpenCertificate(cert.courseTitle, cert)}
                       className="bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold px-3.5 py-2 rounded-lg shrink-0"
@@ -1062,7 +1058,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               }
               className="bg-gold-500 text-navy-950 text-xs font-bold px-4 py-2 rounded-xl"
             >
-              Sertifikat tekshirish
+              Sertifikatni ko‘rish
             </button>
           </div>
         </div>
@@ -1074,19 +1070,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     e.preventDefault();
     setSubmitting(true);
     try {
-      if (mode === 'register') {
-        await onRegister({
-          fullName: fullName.trim(),
-          contact: contact.trim(),
-          specialty: specialty.trim() || 'Neft-gaz mutaxassisi',
-          password,
-        });
-      } else {
-        await onLogin({
-          contact: contact.trim(),
-          password,
-        });
-      }
+      await onRegister({
+        fullName: fullName.trim(),
+        contact: contact.trim(),
+        specialty: specialty.trim() || 'Neft-gaz mutaxassisi',
+      });
     } finally {
       setSubmitting(false);
     }
@@ -1096,7 +1084,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <ModalBackdrop onClose={onClose} maxWidthClass="max-w-xl">
       <div className="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
         <h3 className="font-bold text-base sm:text-lg flex items-center gap-2">
-          <GraduationCapIcon className="w-5 h-5 text-gold-400" /> Talaba Kabineti — Avtorizatsiya
+          <GraduationCapIcon className="w-5 h-5 text-gold-400" /> Vaqtinchalik ro‘yxatdan o‘tish
         </h3>
         <button
           type="button"
@@ -1104,32 +1092,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white"
         >
           <XIcon className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Tabs: Register / Login */}
-      <div className="px-6 pt-4 flex gap-2 border-b border-slate-200 bg-surface">
-        <button
-          type="button"
-          onClick={() => setMode('register')}
-          className={`px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition ${
-            mode === 'register'
-              ? 'bg-white text-navy-900 border-navy-700'
-              : 'text-slate-500 border-transparent hover:text-navy-900'
-          }`}
-        >
-          Ro'yxatdan o'tish
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode('login')}
-          className={`px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition ${
-            mode === 'login'
-              ? 'bg-white text-navy-900 border-navy-700'
-              : 'text-slate-500 border-transparent hover:text-navy-900'
-          }`}
-        >
-          Kirish (Akkountim bor)
         </button>
       </div>
 
@@ -1180,34 +1142,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           )}
         </div>
 
-        <div>
-          <label className="block text-xs font-bold text-navy-900 mb-1">
-            Parol * {mode === 'register' ? '(kamida 12 ta belgi)' : ''}
-          </label>
-          <div className="relative">
-            <input
-              type="password"
-              required
-              minLength={mode === 'register' ? 12 : undefined}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Parolingizni kiriting"
-              className="w-full border border-slate-300 rounded-xl pl-3.5 pr-10 py-2.5 text-sm"
-            />
-            <LockIcon className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
-          </div>
-        </div>
+        <p className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
+          Ro‘yxatdan o‘tish ma’lumoti faqat shu sahifa ochiq turganida ishlatiladi. U saqlanmaydi va sahifa yangilanganda o‘chadi.
+        </p>
 
         <button
           type="submit"
           disabled={submitting}
           className="w-full bg-gold-500 hover:bg-gold-400 disabled:opacity-60 text-navy-950 font-bold text-sm py-3 rounded-full shadow-md transition"
         >
-          {submitting
-            ? 'Bajarilmoqda...'
-            : mode === 'register'
-              ? "Ro'yxatdan o'tish va kabinetga kirish →"
-              : 'Kabinetga kirish →'}
+          {submitting ? 'Bajarilmoqda...' : "Ro‘yxatdan o'tish →"}
         </button>
       </form>
     </ModalBackdrop>

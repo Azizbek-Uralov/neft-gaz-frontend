@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  student
+  admin
+}
+
+enum InquiryStatus {
+  new
+  handled
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  fullName     String        @map("full_name")
+  contact      String        @unique
+  specialty    String        @default("Neft-gaz mutaxassisi")
+  passwordHash String        @map("password_hash")
+  role         Role          @default(student)
+  tokenVersion Int           @default(0) @map("token_version")
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  enrollments  Enrollment[]
+  certificates Certificate[]
+  lessons      Lesson[]
+  quizAttempts QuizAttempt[]
+
+  @@map("users")
+}
+
+model Course {
+  id           Int            @id
+  title        String
+  category     String
+  duration     String
+  level        String
+  instructor   String
+  rating       String
+  students     Int
+  image        String
+  description  String
+  quizQuestion String         @map("quiz_question")
+  quizOptions  String[]       @map("quiz_options")
+  quizCorrect  Int            @map("quiz_correct")
+
+  modules      CourseModule[]
+  quizQuestions QuizQuestion[]
+  enrollments  Enrollment[]
+  certificates Certificate[]
+  quizAttempts QuizAttempt[]
+
+  @@map("courses")
+}
+
+model CourseModule {
+  id          Int     @id @default(autoincrement())
+  courseId    Int     @map("course_id")
+  moduleIndex Int     @map("module_index")
+  title       String
+  duration    String
+  videoTopic  String  @map("video_topic")
+  youtubeUrl  String? @map("youtube_url")
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, moduleIndex])
+  @@map("course_modules")
+}
+
+model Lesson {
+  id          String   @id
+  title       String
+  category    String
+  instructor  String
+  duration    String
+  youtubeUrl  String   @map("youtube_url")
+  description String
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById Int?     @map("created_by_id")
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@map("lessons")
+}
+
+model Enrollment {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @map("user_id")
+  courseId    Int       @map("course_id")
+  enrolledAt  DateTime  @default(now()) @map("enrolled_at")
+  completed   Boolean   @default(false)
+  completedAt DateTime? @map("completed_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("enrollments")
+}
+
+model QuizQuestion {
+  id           Int      @id @default(autoincrement())
+  courseId     Int      @map("course_id")
+  questionIndex Int     @map("question_index")
+  question     String
+  options      String[]
+  correctIndex Int      @map("correct_index")
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, questionIndex])
+  @@map("quiz_questions")
+}
+
+model QuizAttempt {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  courseId  Int      @map("course_id")
+  score     Int
+  passed    Boolean
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([userId, courseId, createdAt])
+  @@map("quiz_attempts")
+}
+
+model Certificate {
+  id              Int      @id @default(autoincrement())
+  certificateCode String   @unique @map("certificate_code")
+  userId          Int      @map("user_id")
+  holderName      String   @map("holder_name")
+  courseId        Int      @map("course_id")
+  courseTitle     String   @map("course_title")
+  issuedAt        DateTime @default(now()) @map("issued_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("certificates")
+}
+
+model Consultation {
+  id        Int      @id @default(autoincrement())
+  fullName  String   @map("full_name")
+  phone     String
+  topic     String
+  status    InquiryStatus @default(new)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@map("consultations")
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  message   String
+  status    InquiryStatus @default(new)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@map("contact_messages")
+}
